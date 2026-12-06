@@ -92,7 +92,7 @@ Verifica SO, CPU, RAM, GPU, sensores disponíveis e se `lms`, `ollama` e os `.gg
 
 ### Windows 11 (PowerShell)
 
-Abra o **PowerShell** na pasta do projeto. Se o Windows bloquear a execução de scripts locais, use `-ExecutionPolicy Bypass`:
+Abra o **PowerShell** na pasta do projeto e execute no terminal um dos comandos abaixo (a flag `-ExecutionPolicy Bypass` já está incluída para evitar bloqueio de scripts locais pelo Windows):
 
 #### 1. Checagem rápida (`--dry-run`)
 

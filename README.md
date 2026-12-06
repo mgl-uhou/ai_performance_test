@@ -83,10 +83,10 @@ Verifica SO, CPU, RAM, GPU, sensores disponíveis e se `lms`, `ollama` e os `.gg
 #### 2. Execução completa do protocolo oficial (LM Studio + Ollama, 3 modelos)
 
 ```bash
-./run.sh --participant Miguel
+./run.sh --participant SeuNome
 ```
 
-*(Troque `Miguel` por `Talys` ou `Givanildo` conforme a máquina.)*
+*(O parâmetro `--participant` é opcional; se omitido, usa o nome de usuário do sistema.)*
 
 ---
 
@@ -103,7 +103,7 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 --dry-run
 #### 2. Execução completa do protocolo oficial
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1 --participant Raul
+powershell -ExecutionPolicy Bypass -File .\run.ps1 --participant SeuNome
 ```
 
 ---
@@ -134,22 +134,22 @@ Todas as flags funcionam igualmente em `./run.sh`, `.\run.ps1` e `python3 benchm
 
 ```bash
 # Apenas LM Studio com 1 modelo (0.8B)
-./run.sh --lmstudio --model 0.8b --participant Miguel
+./run.sh --lmstudio --model 0.8b --participant SeuNome
 
 # Apenas Ollama com 2 modelos (0.8B e 4B)
-./run.sh --ollama -m 0.8b -m 4b --participant Talys
+./run.sh --ollama -m 0.8b -m 4b --participant SeuNome
 
 # Apenas LM Studio com 4B e 9B (formato separado por vírgula)
-./run.sh --engine lmstudio --model 4b,9b --participant Givanildo
+./run.sh --engine lmstudio --model 4b,9b --participant SeuNome
 
 # Apenas Ollama com todos os 3 modelos (sem passar --model)
-./run.sh --ollama --participant Miguel
+./run.sh --ollama --participant SeuNome
 
 # Ambas as engines, mas apenas 0.8B e 4B
-./run.sh -m 0.8b,4b --participant Givanildo
+./run.sh -m 0.8b,4b --participant SeuNome
 
 # Windows PowerShell: apenas LM Studio com 0.8B e 4B
-powershell -ExecutionPolicy Bypass -File .\run.ps1 --lmstudio -m 0.8b,4b --participant Raul
+powershell -ExecutionPolicy Bypass -File .\run.ps1 --lmstudio -m 0.8b,4b --participant SeuNome
 ```
 
 ### Outras Flags Úteis
@@ -171,27 +171,27 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 --lmstudio -m 0.8b,4b --parti
 
 ---
 
-## Notas Específicas por Sistema Operacional / Integrante
+## Notas Específicas por Sistema Operacional
 
-### 1. Miguel — CachyOS (Arch Linux, Intel UHD integrada)
+### 1. Arch Linux / CachyOS (GPU Intel integrada)
 - **RAM, Swap, CPU e Temperatura da CPU** são coletados nativamente sem `sudo` (via `/proc` e `sensors`/`sysfs`).
-- **GPU Intel (%):** sem `--elevated-sensors`, será registrada como `N/D` (mesmo comportamento do pré-teste). Se quiser tentar medir uso da GPU Intel, instale `intel-gpu-tools` (`sudo pacman -S intel-gpu-tools`) e rode com `./run.sh --elevated-sensors`.
+- **GPU Intel (%):** sem `--elevated-sensors`, será registrada como `N/D`. Se quiser medir uso da GPU Intel, instale `intel-gpu-tools` (`sudo pacman -S intel-gpu-tools`) e rode com `./run.sh --elevated-sensors`.
 
-### 2. Talys — Bazzite (Fedora Atomic imutável, AMD Ryzen com GPU integrada)
+### 2. Fedora / Bazzite (Sistema imutável / AMD Ryzen com GPU integrada)
 - O `llmster`/`lms` instala em `~/.lmstudio/bin` (*user-space*) e o `ollama` usa Homebrew user-space quando disponível — **sem precisar de `rpm-ostree` nem reiniciar**.
 - **RAM, Swap, CPU, GPU AMD (`sysfs`) e Temperatura da CPU** funcionam **100% sem `sudo`**.
 
-### 3. Raul — Windows 11 (Intel i7-11800H + NVIDIA RTX 3050)
+### 3. Windows 11 (com GPU dedicada NVIDIA)
 - Não precisa rodar o PowerShell como Administrador.
-- **RAM, Swap (PageFile), CPU, GPU RTX 3050 (%) e Temperatura da RTX 3050 (°C)** são coletados automaticamente via Win32 API e `nvidia-smi`.
-- **Temperatura da CPU:** o Windows não expõe nativamente sem driver de kernel; se quiser registrar a temperatura da CPU em vez da GPU RTX, deixe o HWiNFO64 aberto durante a execução ou mantenha o registro automático da GPU (já anotado em `Observações`).
+- **RAM, Swap (PageFile), CPU, GPU NVIDIA (%) e Temperatura da GPU (°C)** são coletados automaticamente via Win32 API e `nvidia-smi`.
+- **Temperatura da CPU:** o Windows não expõe nativamente sem driver de kernel; se quiser registrar a temperatura da CPU em vez da GPU dedicada, deixe o HWiNFO64 aberto durante a execução ou mantenha o registro automático da GPU (já anotado em `Observações`).
 
-### 4. Givanildo — macOS (Apple M1, 8 GB de memória unificada)
+### 4. macOS (Apple Silicon / 8 GB de memória unificada)
 - **RAM, Swap, Memória Comprimida e CPU** são coletados sem `sudo`.
 - **GPU (%) e Temperatura:**
   - **Mais fácil (sem `sudo`):** instale o `macmon` com `brew install macmon`; o script detecta e usa automaticamente!
   - **Sem instalar nada extra:** rode `./run.sh --elevated-sensors` para usar `sudo powermetrics` (captura GPU% e pressão térmica), ou rode sem a flag para registrar `N/D`.
-- **Modelo 9B nos 8 GB:** conforme previsto na Seção 3.2 do protocolo, é esperado que o `9B` pressione fortemente o swap ou falhe ao carregar — o script captura a falha, registra `Status = Falha` e segue normalmente para o restante dos testes.
+- **Modelo 9B em máquinas de 8 GB:** é esperado que o `9B` pressione fortemente o swap ou falhe ao carregar — o script captura a falha, registra `Status = Falha` e segue normalmente para o restante dos testes.
 
 ---
 

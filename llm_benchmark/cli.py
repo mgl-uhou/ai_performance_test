@@ -123,7 +123,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     proto_group.add_argument(
         "--participant",
         default=getpass.getuser(),
-        help="Nome do integrante para constar no relatório (ex.: Miguel, Talys, Raul, Givanildo).",
+        help="Nome do integrante/máquina para constar no relatório (padrão: usuário do sistema).",
     )
     proto_group.add_argument(
         "--reps",

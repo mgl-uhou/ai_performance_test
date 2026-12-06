@@ -33,11 +33,21 @@ Compatível com **Arch Linux / CachyOS**, **Fedora / Bazzite (imutável)**, **ma
 
 ## Estrutura dos Arquivos
 
-| Arquivo | Função |
+| Caminho | Função |
 | --- | --- |
 | `run.sh` | Launcher para **Arch/CachyOS**, **Fedora/Bazzite** e **macOS** (detecta SO, instala `lms`/`ollama` se faltarem, gerencia `--elevated-sensors` e chama `benchmark.py`). |
 | `run.ps1` | Launcher para **Windows 11** via PowerShell (detecta/instala Python 3, `lms` e `ollama` e chama `benchmark.py` em UTF-8). |
-| `benchmark.py` | Núcleo único em Python 3 (sem dependências externas) que executa o protocolo, monitora hardware e gera os arquivos finais. |
+| `benchmark.py` | Ponto de entrada CLI que invoca o pacote `llm_benchmark` (também pode ser executado diretamente com `python3 benchmark.py`). |
+| `llm_benchmark/` | Pacote modular em Python 3 (sem dependências externas): |
+| `├── config.py` | Constantes do protocolo oficial, prompt experimental, catálogo de modelos (`0.8B`, `4B`, `9B`) e colunas da planilha. |
+| `├── cli.py` | Parsing de argumentos/flags e fluxo principal de execução. |
+| `├── models.py` | Download resumível dos arquivos GGUF, cálculo/cache SHA-256 e estrutura `RunRecord`. |
+| `├── runners/` | Controladores das engines (`lmstudio.py` via `llmster`/`lms` + REST API e `ollama.py` via CLI + `/api/chat`). |
+| `├── orchestrator.py` | Orquestração do ciclo de cada combinação (repouso, carga, aquecimento, 3 repetições, descarga e falhas). |
+| `├── system_info.py` | Detecção multiplataforma de SO, distro/imutabilidade, CPU, RAM, GPU e versões instaladas. |
+| `├── telemetry.py` | Monitoramento concorrente em *background* (RAM, Swap, CPU%, GPU% e Temperatura por SO). |
+| `├── reporting.py` | Geração de `relatorio_benchmark.md`, `resultados_planilha.tsv` e `respostas_avaliacao.md`. |
+| `└── utils.py` | Utilitários de log, subprocessos, HTTP JSON, formatação e hash SHA-256. |
 | `models/` | Criada automaticamente. Guarda os `.gguf`, caches `.sha256.json` e `Modelfile-*` reutilizados entre execuções. |
 | `results/` | Criada automaticamente. Guarda uma subpasta com timestamp para cada execução. |
 

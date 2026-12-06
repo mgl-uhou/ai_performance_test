@@ -1,0 +1,10 @@
+# Modelos GGUF baixados e caches de hash
+models/
+
+# Relatórios gerados localmente
+results/
+
+# Cache Python
+__pycache__/
+*.pyc
+.DS_Store

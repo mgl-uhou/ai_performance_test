@@ -135,7 +135,7 @@ class OllamaRunner:
     def run_inference(self, tag: str, prompt: str) -> dict[str, Any]:
         """
         Usa /api/chat com think=false (suportado nativamente para Qwen3.5) e retorna
-        as métricas exatas do Apêndice C (durações em nanossegundos ÷ 10^9).
+        as métricas convertidas de nanossegundos para segundos (÷ 10^9).
         """
         payload = {
             "model": tag,
@@ -166,7 +166,7 @@ class OllamaRunner:
         load_s = load_ns / 1e9
         prompt_eval_s = prompt_eval_ns / 1e9
         eval_s = eval_ns / 1e9
-        ttft_s = (load_ns + prompt_eval_ns) / 1e9  # Fórmula oficial do Apêndice C
+        ttft_s = (load_ns + prompt_eval_ns) / 1e9  # TTFT = carga + processamento do prompt
         tps = (float(eval_count) / eval_s) if (eval_count and eval_s > 0) else None
         total_s = (total_ns / 1e9) if total_ns is not None else wall_s
 

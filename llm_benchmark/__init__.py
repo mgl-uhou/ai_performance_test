@@ -1,3 +1,3 @@
-"""Local LLM Benchmark Runner — Arquitetura de Computadores (IFAL)."""
+"""Local LLM Benchmark Runner — Suíte multiplataforma de benchmark para LLMs locais."""
 
 from __future__ import annotations

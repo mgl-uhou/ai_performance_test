@@ -1,4 +1,4 @@
-"""Geração de relatórios (.md, .tsv e respostas para avaliação cega)."""
+"""Geração de relatórios (.md, .tsv e respostas geradas)."""
 
 from __future__ import annotations
 
@@ -50,11 +50,11 @@ def write_outputs(
         f"- **Engines testadas:** {', '.join(ENGINE_DISPLAY[e] for e in selected_engines)}",
         f"- **Modelos testados:** {', '.join(selected_models)}",
         "",
-        "## 1. Configuração da Máquina (Aba `Configuração Geral`)",
+        "## 1. Configuração da Máquina",
         "",
         "| Campo | Valor |",
         "| --- | --- |",
-        f"| Integrante | {md_escape(participant)} |",
+        f"| Participante | {md_escape(participant)} |",
         f"| Hostname | `{md_escape(sys_info.hostname)}` |",
         f"| Sistema operacional | {md_escape(sys_info.os_pretty)} (`{sys_info.arch}`) |",
         f"| Processador | {md_escape(sys_info.cpu_model)} |",
@@ -64,7 +64,7 @@ def write_outputs(
         f"| Versão do LM Studio (`lms`) | `{md_escape(sys_info.lms_version)}` |",
         f"| Versão do Ollama | `{md_escape(sys_info.ollama_version)}` |",
         "",
-        "## 2. Parâmetros do Protocolo e Artefatos GGUF",
+        "## 2. Parâmetros de Inferência e Artefatos GGUF",
         "",
         "| Parâmetro | Valor |",
         "| --- | --- |",
@@ -91,7 +91,7 @@ def write_outputs(
 
     lines += [
         "",
-        "## 3. Resultados Completos (Compatível com a Planilha)",
+        "## 3. Resultados Completos",
         "",
         "| " + " | ".join(SHEET_COLUMNS) + " |",
         "| " + " | ".join(["---"] * len(SHEET_COLUMNS)) + " |",
@@ -101,10 +101,10 @@ def write_outputs(
         row = [md_escape(c) for c in rec.to_sheet_row(decimal_comma=False)]
         lines.append("| " + " | ".join(row) + " |")
 
-    # Resumo (médias excluindo Aquecimento, igual à aba Resumo da planilha)
+    # Resumo (médias excluindo Aquecimento)
     lines += [
         "",
-        "## 4. Resumo por Combinação (Excluindo Aquecimento — Aba `Resumo`)",
+        "## 4. Resumo por Combinação (Excluindo Aquecimento)",
         "",
         "| Programa | Modelo | Tokens/s média | Tokens/s desvio | TTFT médio (s) | Tempo total médio (s) | "
         "RAM máx média | Swap máx média | CPU máx média (%) | GPU máx média (%) | Temp. máx média (°C) | Reps válidas |",
@@ -155,21 +155,21 @@ def write_outputs(
                 f"{fmt_num(tmp_mean, 1)} | {len(reps_ok)} |"
             )
 
-    # Prompt oficial + Respostas geradas
+    # Prompt padrão + Respostas geradas
     lines += [
         "",
-        "## 5. Prompt Experimental Utilizado",
+        "## 5. Prompt Utilizado",
         "",
         "```text",
         OFFICIAL_PROMPT,
         "```",
         "",
-        "## 6. Respostas Geradas (Para Avaliação Qualitativa — Aba `Avaliação`)",
+        "## 6. Respostas Geradas",
         "",
     ]
 
     resp_lines: list[str] = [
-        f"# Respostas para Avaliação Cega — {participant}",
+        f"# Respostas Geradas — {participant}",
         "",
         f"Gerado em: {now_str}",
         "",
@@ -189,7 +189,7 @@ def write_outputs(
     md_path.write_text("\n".join(lines), encoding="utf-8")
     resp_path.write_text("\n".join(resp_lines), encoding="utf-8")
 
-    # TSV pronto para colar no Google Sheets
+    # TSV pronto para análise ou importação em planilhas
     tsv_lines = ["\t".join(SHEET_COLUMNS)]
     for rec in records:
         tsv_lines.append("\t".join(rec.to_sheet_row(decimal_comma=decimal_comma_tsv)))

@@ -1,6 +1,6 @@
 # =============================================================================
 # Launcher Windows 11 (PowerShell)
-# Benchmark Local de LLMs — Arquitetura de Computadores (IFAL)
+# Benchmark Automatizado de LLMs Locais
 # =============================================================================
 $ErrorActionPreference = "Stop"
 

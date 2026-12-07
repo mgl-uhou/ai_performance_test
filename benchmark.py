@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Local LLM Benchmark Runner — Arquitetura de Computadores (IFAL)
-===============================================================
-Automatiza o protocolo oficial de benchmark comparando LM Studio (headless via
-llmster + lms CLI) e Ollama sobre os mesmos arquivos GGUF (Qwen3.5 0.8B, 4B e 9B
-na quantização Q4_K_M), com coleta de telemetria de hardware em background e
-exportação para Markdown (.md) e planilha (.tsv).
+Local LLM Benchmark Runner
+==========================
+Automatiza benchmarks locais comparando LM Studio (headless via llmster + lms
+CLI) e Ollama sobre os mesmos arquivos GGUF (Qwen3.5 0.8B, 4B e 9B na
+quantização Q4_K_M), com coleta de telemetria de hardware em background e
+exportação para Markdown (.md) e TSV (.tsv).
 
 Compatível com:
 - Linux (Arch / CachyOS, Fedora / Bazzite e demais distros)

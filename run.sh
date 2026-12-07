@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Launcher Multiplataforma (Arch/CachyOS, Fedora/Bazzite e macOS)
-# Benchmark Local de LLMs — Arquitetura de Computadores (IFAL)
+# Benchmark Automatizado de LLMs Locais
 # =============================================================================
 set -euo pipefail
 

@@ -47,7 +47,7 @@ def parse_models(raw_models: list[str] | None) -> list[str]:
             canonical = MODEL_ALIASES[norm]
             if canonical not in selected:
                 selected.append(canonical)
-    # Preserva a ordem oficial do protocolo (0.8B -> 4B -> 9B)
+    # Preserva a ordem crescente de tamanho (0.8B -> 4B -> 9B)
     order = ["0.8B", "4B", "9B"]
     return [m for m in order if m in selected]
 
@@ -74,7 +74,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         prog="benchmark.py",
         description=(
             "Benchmark automatizado de LLMs locais (LM Studio headless / llmster + Ollama) "
-            "seguindo o protocolo oficial de Arquitetura de Computadores (IFAL)."
+            "sobre os mesmos arquivos GGUF com coleta de telemetria de hardware."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -119,22 +119,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
         ),
     )
 
-    proto_group = p.add_argument_group("Protocolo e Coleta")
+    proto_group = p.add_argument_group("Execução e Coleta")
     proto_group.add_argument(
         "--participant",
         default=getpass.getuser(),
-        help="Nome do integrante/máquina para constar no relatório (padrão: usuário do sistema).",
+        help="Nome do participante/máquina para constar no relatório (padrão: usuário do sistema).",
     )
     proto_group.add_argument(
         "--reps",
         type=int,
         default=3,
-        help="Número de repetições oficiais após o aquecimento (padrão oficial: 3).",
+        help="Número de repetições após o aquecimento (padrão: 3).",
     )
     proto_group.add_argument(
         "--no-warmup",
         action="store_true",
-        help="Pula a execução de aquecimento (não recomendado para a coleta oficial).",
+        help="Pula a execução de aquecimento (não recomendado para medições estáveis).",
     )
     proto_group.add_argument(
         "--elevated-sensors",
@@ -185,7 +185,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     io_group.add_argument(
         "--decimal-dot",
         action="store_true",
-        help="Usa ponto decimal (.) em vez de vírgula (,) no arquivo .tsv para a planilha.",
+        help="Usa ponto decimal (.) em vez de vírgula (,) no arquivo .tsv.",
     )
     io_group.add_argument(
         "--skip-install",
@@ -217,9 +217,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     sensors = detect_available_sensors(sys_info.os_family, args.elevated_sensors)
 
     print("=" * 72)
-    print("  BENCHMARK DE LLMs LOCAIS — ARQUITETURA DE COMPUTADORES (IFAL)")
+    print("  BENCHMARK AUTOMATIZADO DE LLMs LOCAIS")
     print("=" * 72)
-    print(f"  Integrante       : {args.participant}")
+    print(f"  Participante     : {args.participant}")
     print(f"  SO / Arquitetura : {sys_info.os_pretty} ({sys_info.arch})")
     if sys_info.is_immutable:
         print(
@@ -364,7 +364,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("  BENCHMARK CONCLUÍDO!")
     print("=" * 72)
     print(f"  Relatório Markdown : {md_path}")
-    print(f"  Planilha (TSV)     : {tsv_path}")
-    print(f"  Respostas (Cega)   : {resp_path}")
+    print(f"  Dados (TSV)        : {tsv_path}")
+    print(f"  Respostas (MD)     : {resp_path}")
     print("=" * 72)
     return 0

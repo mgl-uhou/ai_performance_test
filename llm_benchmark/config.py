@@ -1,4 +1,4 @@
-"""Constantes do protocolo oficial e catálogo de modelos."""
+"""Constantes da suíte de benchmark e catálogo de modelos."""
 
 from __future__ import annotations
 

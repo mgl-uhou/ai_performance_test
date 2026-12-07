@@ -1,6 +1,6 @@
-# Benchmark Automatizado de LLMs Locais — Arquitetura de Computadores (IFAL)
+# Benchmark Automatizado de LLMs Locais
 
-Suíte multiplataforma para executar via terminal o protocolo oficial do experimento comparando **LM Studio** (em modo *headless* com `llmster` + CLI `lms`, sem interface gráfica) e **Ollama** sobre **os mesmos arquivos GGUF** (`Qwen3.5` `0.8B`, `4B` e `9B` na quantização `Q4_K_M`).
+Suíte multiplataforma para executar via terminal benchmarks padronizados comparando **LM Studio** (em modo *headless* com `llmster` + CLI `lms`, sem interface gráfica) e **Ollama** sobre **os mesmos arquivos GGUF** (`Qwen3.5` `0.8B`, `4B` e `9B` na quantização `Q4_K_M`).
 
 Compatível com **Arch Linux / CachyOS**, **Fedora / Bazzite (imutável)**, **macOS (Apple Silicon / Intel)** e **Windows 11**, usando apenas Python 3 (biblioteca padrão, sem `pip install`).
 
@@ -18,16 +18,16 @@ Compatível com **Arch Linux / CachyOS**, **Fedora / Bazzite (imutável)**, **ma
    - Importa no LM Studio via `lms import --hard-link` (sem duplicar espaço em disco; com fallback para symlink/cópia).
    - Importa no Ollama via `ollama create` com `Modelfile` apontando para o **mesmo `.gguf`** e parâmetros fixos (`num_ctx 4096`, `temperature 0`, `top_p 1`).
 4. **Isola LM Studio e Ollama**: garante que nunca rodem ao mesmo tempo, descarregando modelos e encerrando servidores entre as baterias.
-5. **Executa o protocolo oficial**:
-   - Ordem fixa: `LM Studio (0.8B → 4B → 9B)` seguido de `Ollama (0.8B → 4B → 9B)`.
+5. **Executa a bateria de testes padronizada**:
+   - Ordem padrão: `LM Studio (0.8B → 4B → 9B)` seguido de `Ollama (0.8B → 4B → 9B)`.
    - Parâmetros fixos: `context=4096`, `temperature=0`, `top_p=1`, `max_output_tokens=256`, `1` requisição simultânea, `GPU=Automática`, `Reasoning=OFF` (`reasoning: "off"` no LM Studio `/api/v1/chat` e `think: false` no Ollama `/api/chat`).
-   - Para cada combinação: mede repouso → carrega modelo → executa **1 Aquecimento** + **3 Repetições oficiais** (em conversas novas, sem histórico) com o prompt oficial do Apêndice B → descarrega modelo e mede RAM/swap pós-execução.
+   - Para cada combinação: mede repouso → carrega modelo → executa **1 Aquecimento** + **3 Repetições** (em conversas novas, sem histórico) com o prompt padrão de análise técnica → descarrega modelo e mede RAM/swap pós-execução.
    - Monitora em *background* (a cada 0,5 s): **RAM, Swap, CPU%, GPU% e Temperatura**.
-   - Se algum modelo falhar por falta de memória (ex.: `9B` em máquina de 8 GB), registra `Status = Falha` com o motivo em `Observações` e continua o experimento sem travar.
-6. **Salva os resultados em `./results/<data_hora>_<integrante>/`**:
-   - `relatorio_benchmark.md` — Relatório completo em Markdown (configuração geral, SHA-256, tabela das 24 execuções, resumo com médias/desvios excluindo aquecimento e respostas geradas).
-   - `resultados_planilha.tsv` — Arquivo separado por TAB com as **23 colunas na ordem exata da planilha** (com vírgula decimal para colar direto no Google Sheets em pt-BR).
-   - `respostas_avaliacao.md` — Apenas as respostas das repetições oficiais, pronto para a etapa de **avaliação cega**.
+   - Se algum modelo falhar por falta de memória (ex.: `9B` em máquina de 8 GB), registra `Status = Falha` com o motivo em `Observações` e continua os testes sem travar.
+6. **Salva os resultados em `./results/<data_hora>_<participante>/`**:
+   - `relatorio_benchmark.md` — Relatório completo em Markdown (configuração da máquina, SHA-256 dos modelos, tabela com todas as execuções, resumo com médias/desvios excluindo o aquecimento e respostas geradas).
+   - `resultados_planilha.tsv` — Arquivo separado por TAB (TSV) com todas as **23 métricas** coletadas, pronto para análise ou importação em planilhas (com vírgula decimal por padrão, ou ponto via `--decimal-dot`).
+   - `respostas_avaliacao.md` — Apenas as respostas das repetições válidas (sem o aquecimento), facilitando a inspeção qualitativa.
 
 ---
 
@@ -39,7 +39,7 @@ Compatível com **Arch Linux / CachyOS**, **Fedora / Bazzite (imutável)**, **ma
 | `run.ps1` | Launcher para **Windows 11** via PowerShell (detecta/instala Python 3, `lms` e `ollama` e chama `benchmark.py` em UTF-8). |
 | `benchmark.py` | Ponto de entrada CLI que invoca o pacote `llm_benchmark` (também pode ser executado diretamente com `python3 benchmark.py`). |
 | `llm_benchmark/` | Pacote modular em Python 3 (sem dependências externas): |
-| `├── config.py` | Constantes do protocolo oficial, prompt experimental, catálogo de modelos (`0.8B`, `4B`, `9B`) e colunas da planilha. |
+| `├── config.py` | Constantes do benchmark, prompt padrão, catálogo de modelos (`0.8B`, `4B`, `9B`) e colunas do TSV. |
 | `├── cli.py` | Parsing de argumentos/flags e fluxo principal de execução. |
 | `├── models.py` | Download resumível dos arquivos GGUF, cálculo/cache SHA-256 e estrutura `RunRecord`. |
 | `├── runners/` | Controladores das engines (`lmstudio.py` via `llmster`/`lms` + REST API e `ollama.py` via CLI + `/api/chat`). |
@@ -53,9 +53,9 @@ Compatível com **Arch Linux / CachyOS**, **Fedora / Bazzite (imutável)**, **ma
 
 ---
 
-## Checklist Pré-Teste (Protocolo Oficial — Seção 3.2)
+## Checklist Pré-Teste
 
-Antes de rodar a coleta oficial:
+Antes de rodar uma coleta completa:
 - Conecte o notebook na **tomada** e mantenha o mesmo modo de energia durante todo o teste.
 - Feche navegadores, IDEs, players de vídeo e aplicativos pesados em segundo plano.
 - Feche a interface gráfica do LM Studio (se estiver aberta) — o script iniciará o daemon headless (`llmster`) pelo terminal.
@@ -80,7 +80,7 @@ Verifica SO, CPU, RAM, GPU, sensores disponíveis e se `lms`, `ollama` e os `.gg
 ./run.sh --dry-run
 ```
 
-#### 2. Execução completa do protocolo oficial (LM Studio + Ollama, 3 modelos)
+#### 2. Execução completa do benchmark (LM Studio + Ollama, 3 modelos)
 
 ```bash
 ./run.sh --participant SeuNome
@@ -100,7 +100,7 @@ Abra o **PowerShell** na pasta do projeto e execute no terminal um dos comandos 
 powershell -ExecutionPolicy Bypass -File .\run.ps1 --dry-run
 ```
 
-#### 2. Execução completa do protocolo oficial
+#### 2. Execução completa do benchmark
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run.ps1 --participant SeuNome
@@ -116,7 +116,7 @@ Todas as flags funcionam igualmente em `./run.sh`, `.\run.ps1` e `python3 benchm
 
 | Flag | Comportamento |
 | --- | --- |
-| *(nenhuma)* ou `--engine all` | Executa **LM Studio** e depois **Ollama** (ordem oficial). |
+| *(nenhuma)* ou `--engine all` | Executa **LM Studio** e depois **Ollama**. |
 | `--lmstudio` ou `--engine lmstudio` | Executa **apenas** no LM Studio (`llmster` + `lms`). |
 | `--ollama` ou `--engine ollama` | Executa **apenas** no Ollama. |
 
@@ -124,9 +124,9 @@ Todas as flags funcionam igualmente em `./run.sh`, `.\run.ps1` e `python3 benchm
 
 | Flag | Comportamento |
 | --- | --- |
-| *(nenhuma)* | Testa **os três modelos** na ordem oficial: `0.8B → 4B → 9B`. |
+| *(nenhuma)* | Testa **os três modelos** na ordem crescente: `0.8B → 4B → 9B`. |
 | `-m 0.8b` ou `--model 0.8b` | Testa apenas o `Qwen3.5 0.8B`. |
-| `-m 0.8b -m 4b` ou `-m 0.8b,4b` | Testa dois modelos selecionados (sempre respeitando a ordem oficial). |
+| `-m 0.8b -m 4b` ou `-m 0.8b,4b` | Testa dois modelos selecionados (mantendo a ordem `0.8B → 4B → 9B`). |
 
 > Aceita variações maiúsculas/minúsculas: `0.8b`, `0.8B`, `08b`, `4b`, `4B`, `9b`, `9B`.
 
@@ -156,10 +156,10 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 --lmstudio -m 0.8b,4b --parti
 
 | Flag | Padrão | Descrição |
 | --- | --- | --- |
-| `--participant NOME` | usuário do SO | Nome do integrante impresso no relatório e na pasta de saída. |
-| `--elevated-sensors` | desativado | **(Opção B)** Ativa leitura opcional com `sudo` **apenas** para sensores restritos (`powermetrics` no macOS e `intel_gpu_top` no Linux Intel). Nunca executa `lms`, `ollama` ou `benchmark.py` como root. |
-| `--reps N` | `3` | Quantidade de repetições oficiais após o aquecimento. |
-| `--no-warmup` | desativado | Pula o aquecimento (use apenas para testes rápidos; **não usar na coleta oficial**). |
+| `--participant NOME` | usuário do SO | Nome do participante/máquina impresso no relatório e na pasta de saída. |
+| `--elevated-sensors` | desativado | Ativa leitura opcional com `sudo` **apenas** para sensores restritos (`powermetrics` no macOS e `intel_gpu_top` no Linux Intel). Nunca executa `lms`, `ollama` ou `benchmark.py` como root. |
+| `--reps N` | `3` | Quantidade de repetições após o aquecimento. |
+| `--no-warmup` | desativado | Pula o aquecimento (útil apenas para testes rápidos; não recomendado para medições estáveis). |
 | `--stabilize SEG` | `5` | Pausa em segundos antes/depois de cada modelo para estabilizar RAM e swap. |
 | `--timeout SEG` | `600` | Tempo máximo por carga ou inferência antes de registrar `Falha`. |
 | `--models-dir PASTA` | `./models` | Pasta onde os `.gguf` ficam salvos/reutilizados. |
@@ -195,19 +195,15 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 --lmstudio -m 0.8b,4b --parti
 
 ---
 
-## Como Levar os Dados para a Planilha Google Sheets
-
-1. Abra `./results/<data_hora>_<integrante>/relatorio_benchmark.md` para conferir:
-   - Seção **1** → atualizar versões do LM Studio e Ollama na aba **`Configuração Geral`**.
-   - Seção **2** → copiar **Tamanho** e **SHA-256** dos 3 GGUFs para **`Configuração Geral`**.
-2. Abra `./results/<data_hora>_<integrante>/resultados_planilha.tsv` (ou copie as 24 linhas sem o cabeçalho) e cole diretamente a partir da célula `A3` na sua aba **`<Integrante> (Resultados)`** — as 23 colunas estão na ordem exata e os números usam vírgula decimal (padrão pt-BR).
-3. Use `respostas_avaliacao.md` para preencher e pontuar a aba **`Avaliação`** (lembrando de ocultar as colunas `B–E` para manter o cegamento).
-
----
-
 ## Troubleshooting Rápido
 
 - **"`lms` não encontrado após instalação"**: feche e reabra o terminal (ou execute `export PATH="$HOME/.lmstudio/bin:$PATH"` no Linux/macOS).
 - **"Ollama já está rodando em background"**: não há problema — durante a bateria do LM Studio o script descarrega qualquer modelo ativo do Ollama via API (`keep_alive: 0`) para liberar a RAM.
 - **"Reasoning tokens detectados" em `Observações`**: certifique-se de que o `llmster`/`lms` e o `ollama` estão atualizados para a versão mais recente com suporte a `reasoning: "off"` (`/api/v1/chat`) e `think: false` (`/api/chat`).
 - **Download do Hugging Face interrompido**: basta rodar o mesmo comando novamente; o `curl -C -` retoma o arquivo `.part` de onde parou.
+
+---
+
+## Licença
+
+Distribuído sob a licença **MIT**. Consulte [LICENSE](LICENSE) para mais detalhes.

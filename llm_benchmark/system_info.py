@@ -184,6 +184,7 @@ def detect_tool_version(binary: str | None, args: Sequence[str]) -> str:
     try:
         r = run_cmd([binary, *args], timeout=10)
         combined = "\n".join(x for x in (r.stdout, r.stderr) if x).strip()
+        combined = re.sub(r"\x1b\[[0-9;]*[a-zA-Z]", "", combined)
         if combined:
             lines = [ln.strip() for ln in combined.splitlines() if ln.strip()]
             # Preferir linha contendo número de versão (ex.: "client version is 0.40.19" ou "v0.4.0")
@@ -195,8 +196,13 @@ def detect_tool_version(binary: str | None, args: Sequence[str]) -> str:
                 )
                 if m and "could not connect" not in ln.lower():
                     return m.group(1)
+            # Suporte à saída do `lms version` ("CLI commit: f2451dc")
             for ln in lines:
-                if "could not connect" not in ln.lower():
+                m = re.search(r"CLI\s+commit\s*:\s*([0-9a-fA-F]+)", ln, re.IGNORECASE)
+                if m:
+                    return f"commit {m.group(1)}"
+            for ln in lines:
+                if "could not connect" not in ln.lower() and re.search(r"[A-Za-z0-9]", ln):
                     return ln
             return lines[0]
     except Exception:

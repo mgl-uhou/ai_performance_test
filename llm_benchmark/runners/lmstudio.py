@@ -3,12 +3,29 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
 from llm_benchmark.config import PROTOCOL_PARAMS
 from llm_benchmark.models import ModelArtifact
 from llm_benchmark.utils import http_json, log, run_cmd
+
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
+
+
+def _extract_json_array(raw: str) -> list[Any] | None:
+    """Extrai o primeiro array JSON válido de uma saída que pode conter logs antes/depois."""
+    cleaned = _ANSI_RE.sub("", raw).strip()
+    start = cleaned.find("[")
+    end = cleaned.rfind("]")
+    if start == -1 or end == -1 or end <= start:
+        return None
+    try:
+        data = json.loads(cleaned[start : end + 1])
+        return data if isinstance(data, list) else None
+    except Exception:
+        return None
 
 
 class LMStudioRunner:
@@ -72,31 +89,44 @@ class LMStudioRunner:
         try:
             r = run_cmd([self.lms_bin, "ls", "--json"], timeout=20)
             if r.returncode == 0 and r.stdout.strip():
-                items = json.loads(r.stdout)
-                if isinstance(items, list):
+                items = _extract_json_array(r.stdout)
+                if items:
                     for item in items:
                         if not isinstance(item, dict):
                             continue
-                        mkey = str(item.get("modelKey") or item.get("id") or "")
-                        path_str = str(item.get("path") or "").lower()
+                        mkey = str(item.get("modelKey") or item.get("id") or "").strip()
+                        path_str = str(
+                            item.get("path")
+                            or item.get("indexedModelIdentifier")
+                            or ""
+                        ).lower()
                         if target_stem in path_str or (
                             target_short in mkey.lower()
-                            and "q4_k_m" in (path_str + " " + mkey.lower())
+                            and (
+                                "q4_k_m" in (path_str + " " + mkey.lower())
+                                or mkey.lower() == target_short
+                            )
                         ):
                             return mkey
         except Exception:
             pass
 
-        # Fallback texto simples
+        # Fallback texto simples (a tabela do `lms ls` lista modelKey na 1ª coluna, sem quantização)
         try:
             r = run_cmd([self.lms_bin, "ls"], timeout=20)
             if r.returncode == 0:
-                for line in r.stdout.splitlines():
-                    low = line.lower()
-                    if target_short in low and ("q4_k_m" in low or "gguf" in low):
-                        token = line.strip().split()[0]
-                        if token:
-                            return token
+                cleaned = _ANSI_RE.sub("", r.stdout)
+                for line in cleaned.splitlines():
+                    parts = line.strip().split()
+                    if not parts:
+                        continue
+                    token = parts[0]
+                    tok_low = token.lower()
+                    if tok_low == target_short or (
+                        target_short in tok_low
+                        and ("q4_k_m" in line.lower() or "gguf" in line.lower())
+                    ):
+                        return token
         except Exception:
             pass
         return None
@@ -132,10 +162,15 @@ class LMStudioRunner:
                 f"Falha ao importar {artifact.path.name} via lms import."
             )
 
-        key = self.find_imported_model_key(artifact)
+        key: str | None = None
+        for _ in range(5):
+            key = self.find_imported_model_key(artifact)
+            if key:
+                break
+            time.sleep(1.0)
         if not key:
-            # Fallback para o nome do arquivo / repo
-            key = f"{artifact.spec.hf_repo.lower()}/{artifact.spec.gguf_filename}"
+            # Fallback para o modelKey padrão gerado pelo LM Studio
+            key = f"qwen3.5-{artifact.spec.key.lower()}"
         return key
 
     def unload_all(self) -> None:
